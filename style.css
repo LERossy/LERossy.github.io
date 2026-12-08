@@ -144,6 +144,18 @@ hr.short {
   width: 100%;
 }
 
+/* Narrow variant: <figure class="plot narrow"> */
+.plot.narrow {
+  width: 60%;
+}
+
+/* Back to 90% on phones / small screens */
+@media (max-width: 600px) {
+  .plot.narrow {
+    width: 90%;
+  }
+}
+
 /* Centered inline SVG graph, with extra space above (e.g. below a table) */
 .svg-plot {
   display: block;

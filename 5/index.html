@@ -5,6 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Assignment 5</title>
     <link rel="stylesheet" href="../style.css">
+    <script>
+      window.MathJax = {
+        tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']] }
+      };
+    </script>
+    <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
   </head>
 
   <body>
@@ -19,5 +25,375 @@
       </nav>
       <h1>Assignment 5</h1>
     </header>
+
+    <p>Exploring different RL algorithms from the simple_rl repo: https://github.com/neevparikh/simple_rl</p>
+
+    <h2>Problem 1 - value iteration in simple rl</h2>
+
+    <p>From the value_iteration_update_viz_example.py example in the repo.</p>
+
+    <h3>(a) Gridworld Screenshot</h3>
+    
+    <p>The following is the 4 x 4 gridworld with 1 wall and 1 lava location. The goal is in the top right corner and the lava
+       is in the cell right below it. The agent starts in the bottom left cell and there's a wall in the cell above it.</p>
+    <figure class="plot narrow">
+      <img src="res/gridworld_4x4.png" alt="4 x 4 gridworld with 1 wall and 1 lava location">
+    </figure>
+
+    <h3>(b) Comparing different discount values</h3>
+    <h4>(i) Comparison</h4>
+    
+    <p>The example visualizer was run with the following discount factors, at a fixed delta of 0.0001 (default): \([ 0.9;\ 0.7;\ 0.1;\ 0.001]\)</p>
+    <p>The following table summarizes the resulst:</p>
+    
+    <table class="data-table">
+      <thead>
+        <tr><th>Gamma</th><th># iterations</th><th>Path</th><th>Optimal?</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>0.9</td><td>7</td><td>(1, 1) &rarr; (2, 1) &rarr; (2, 2) &rarr; (2, 3) &rarr; (2, 4) &rarr; (3, 4) &rarr; (4, 4)</td><td>Y</td></tr>
+        <tr><td>0.7</td><td>6</td><td>(1, 1) &rarr; (2, 1) &rarr; (2, 2) &rarr; (2, 3) &rarr; (2, 4) &rarr; (3, 4) &rarr; (4, 4)</td><td>Y</td></tr>
+        <tr><td>0.1</td><td>4</td><td>(1, 1) &rarr; (1, 1) &rarr; (1, 1) &rarr; &hellip; Path Doesn't Terminate</td><td>N</td></tr>
+        <tr><td>0.001</td><td>3</td><td>(1, 1) &rarr; (1, 1) &rarr; (1, 1) &rarr; &hellip; Path Doesn't Terminate</td><td>N</td></tr>
+      </tbody>
+    </table>
+
+    <p>Based on the trends in the results, the larger gamma, the more likely VI is to converge to an optimal solution, but it takes longer to do so.
+      If gamma is too small, the agent isn't able to find a path at all, and just stays in its starting position - there isn't enough reward for movement.
+    </p>
+
+    <h4>(ii) Gamma = 1</h4>
+    <p>Running the VI with \(\gamma\ =\ 1\) gives an optimal path after 8 iterations, which is more than any of the previously attempted values.
+      When \(\gamma\ \geq\ 1\), VI is no longer guaranteed to converge. It does, however, converge in this case because the gridworld is relatively
+      small, with few features (goals, walls, lava).
+    </p>
+    <p>Increasing the gridworld size, adding more walls and lava, etc would make it more likely that VI doesn't converge at \(\gamma\ =\ 1\).
+      For example, increasing the world dimensions to 50x50, while keeping everything else the same, increased the number of iterations to 87.
+      Running the same world at \(\gamma\ =\ 0.7\) only required 21 iterations to converge.
+    </p>
+
+    <h3>(c) Comparing different delta values</h3>
+
+    <p>The example visualizer was run with the following delta values, at a fixed gamma of 0.7
+       (optimal convergence from (b)): \([ 1;\ 0.1;\ 0.01;\ 0.001;\ 0.0001]\)</p>
+    <p>The following table summarizes the results:</p>
+    
+    <table class="data-table">
+      <thead>
+        <tr><th>Delta</th><th># iterations</th><th>Path</th><th>Optimal?</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>1</td><td>1</td><td>(1, 1) &rarr; (1, 1) &rarr; (1, 1) &rarr; &hellip; Path Doesn't Terminate</td><td>N</td></tr>
+        <tr><td>0.1</td><td>3</td><td>(1, 1) &rarr; (2, 1) &rarr; (2, 2) &rarr; (2, 3) &rarr; (2, 4) &rarr; (3, 4) &rarr; (4, 4)</td><td>Y</td></tr>
+        <tr><td>0.01</td><td>5</td><td>(1, 1) &rarr; (2, 1) &rarr; (2, 2) &rarr; (2, 3) &rarr; (2, 4) &rarr; (3, 4) &rarr; (4, 4)</td><td>Y</td></tr>
+        <tr><td>0.001</td><td>6</td><td>(1, 1) &rarr; (2, 1) &rarr; (2, 2) &rarr; (2, 3) &rarr; (2, 4) &rarr; (3, 4) &rarr; (4, 4)</td><td>Y</td></tr>
+        <tr><td>0.0001</td><td>6</td><td>(1, 1) &rarr; (2, 1) &rarr; (2, 2) &rarr; (2, 3) &rarr; (2, 4) &rarr; (3, 4) &rarr; (4, 4)</td><td>Y</td></tr>
+      </tbody>
+    </table>
+
+    <p>The smaller delta, the more iterations it takes for VI to converge. This makes sense, because more iterations are needed to verify 
+      that values aren't changing at smaller resolutions. For delta = 1, VI doesn't get enough iterations to even find an optimal path.
+    </p>
+
+    <h3>(d) Gridworld with walls surrounding agent</h3>
+    <p>A 4 x 4 gridworld is instantiated with the agent starting at the bottom-left corner (location 1,1). Walls are placed
+      such that it is impossible for the agent to reach the goal. Specifically, three, and only three, walls are put in the 
+      cells immediately surrounding the agent's initial location. The goal is placed in the top-right corner. 
+      No other goals, lava or walls are used. All other parameters are left at their defaults. 
+      Therefore, the visualizer script is run with the following command:</p>
+
+    <pre><code>python value_iteration_update_viz_example.py -w 4 -H 4 -gl '[(4,4)]' -W '[(1,2),(2,2),(2,1)]'</code></pre>
+
+    <h4>(i) Is the value function 0 at states that the agent cannot reach?</h4>
+    <p>No. The value is 1.0 at the goal, -1.0 at lava, and varying values between 0 and 1 for the remaining cells, 
+      with cells closer to the goal having higher values. This makes sense, because just because the agent cannot reach these cells, 
+      doesn't mean they have no value. The VI algorithm still works on those cells. It just means that if the agent were to somehow find
+      itself beyond the walls, there still exists a (optimal) policy that would take it to the goal cell.
+    </p>
+
+    <h4>(ii) Does the initial state converge to a specific value?</h4>
+    <p>Yes, the initial state converges to -2.0. The following screenshot shows the result of VI at the last iteration:</p>
+    <figure class="plot narrow">
+      <img src="res/walls.png" alt="4 x 4 gridworld with the agent surrounded by walls">
+    </figure>
+
+    <p>The Bellman equation is as follows:</p>
+    \[
+      V_{k+1}(s) = R(s) + \gamma \max_a \sum_{s'} P(s' \mid s, a)\, V_k(s')
+    \]
+    <p>
+      where \(R(s)\) is the reward for each step, \(-0.1\), and \(\gamma\) is the discount factor, \(0.95\).
+      The start state is surrounded by walls, so every action (including a slip) leaves the agent in the same state.
+      That means \(s' = s\) and \(P(s' \mid s, a) = 1\) for every action, so the max over actions changes nothing,
+      and the equation simplifies to:
+    </p>
+    \[
+      V_{k+1}(s) = -0.1 + 0.95\, V_k(s)
+    \]
+    <p>Starting from \(V_0(s) = 0\) and applying it iteratively:</p>
+    \[
+      V(s) = -0.1 - 0.1(0.95) - 0.1(0.95)^2 - \cdots = -0.1 \sum_{k=0}^{\infty} (0.95)^k
+    \]
+    <p>This is a geometric series, so:</p>
+    \[
+      V(s) = \frac{-0.1}{1 - 0.95} = -2.0
+    \]
+    <p>So the value the initial state converged to in the simulation is correct.</p>
+
+    <h3>(e) VI Time Complexity</h3>
+
+    <h4>(i) Gridworlds of different sizes</h4>
+
+    <p>Gridworlds of the following dimensions were constructed with otherwise default settings: 
+      \([ 5 \times 5;\ 10 \times 10;\ 15 \times 15;\ 20 \times 20;\ 25 \times 25]\)</p>
+
+    <p>The timing data for each run is recorded in the following table:</p>
+    
+    <table class="data-table">
+      <thead>
+        <tr><th>Gridworld</th><th># States</th><th># iterations</th><th>Time (s)</th></tr>
+      </thead>
+      <tbody>
+        <tr><td> 5 x 5 </td><td>25 </td><td>8 </td><td>0.1546</td></tr>
+        <tr><td>10 x 10</td><td>100</td><td>13</td><td>0.6600</td></tr>
+        <tr><td>15 x 15</td><td>225</td><td>19</td><td>1.7334</td></tr>
+        <tr><td>20 x 20</td><td>400</td><td>29</td><td>3.1432</td></tr>
+        <tr><td>25 x 25</td><td>625</td><td>39</td><td>5.2513</td></tr>
+      </tbody>
+    </table>
+
+    <p>Plotting time vs number of states in Google Sheets:</p>
+    <figure class="plot">
+      <img src="res/Training_Time_vs_Number_of_States.png" alt="Plot of Time (s) vs Number of States">
+    </figure>
+
+    <p>This shows that the simulation run time scales linearly with the number of states, so it has O(n) time complexity, for n number of states. 
+      While there is some error, this is largely due to different computational loads on the host device at the time of running the sim.</p>
+
+    <h4>(ii) Deriving the time complexity of one iteration of the VI algorithm</h4>
+
+    <p>We are given the following pseudocode for one iteration of the algorithm, in general:</p>
+      <div style="margin-left: 2em;">
+        <p><strong>for each</strong> state \(s\) <strong>do</strong></p>
+        <p style="margin-left: 2em;">
+          \(\displaystyle V_k[s] = \max_a \sum_{s'} P(s' \mid s,a)\,\big(R(s,a,s') + \gamma\, V_{k-1}[s']\big)\)
+        </p>
+      </div>
+    <p>The for loop for the number of states automatically makes the algorithm at least of order O(n), for n number of states.
+      Inside the loop, we take a maximum over all possible actions \(a\), and for each possible action, we take a sum over all n future S' states.
+      The remaining operations are simple - O(1). This means that, overall, the time complexity of the VI algorithm, for one iteration, is \(O(a \times n^2)\).
+      Assuming the number of possible actions is finite, this can be simplified to \(O(n^2)\).
+    </p>
+
+    <h4>(iii) Comparing measured and theoretical time complexities</h4>
+    <p>The measured gridworlds time complexity is \(O(n)\), while the theoretical one is \(O(n^2)\). The latter is a more general 
+      measure of the algorithm, but in the case of gridworlds, the number of possible future S' states is finite, specifically, 
+      there will be max 4 possible future states. This results in the time complexity being \(O(n)\), as observed.
+    </p>
+
+    <hr>
+
+    <h2>Problem 2 - Q-learning with simple rl</h2>
+
+    <p>From the q_learning_viz_example.py example in the repo.</p>
+
+    <h3>(a) The suitability of Q-learning to CartPole, MountainCar and Atari Games</h3>
+
+    <h5>It is possible to run the Q-learning algorithm on various problems from the OpenAI
+        Gym [https://gym.openai.com/]. These problems include CartPole and MountainCar (from the classical
+        control literature) and various popular Atari Games where the agent receives no information aside from the pixels 
+        on the screen and some measure of reward. Do you think the value-iteration algorithm (from Problem 1)
+        could run on these domains? Why or why not? What specific features of the Q-learning algorithm allow it to
+        be used on such domains?</h5>
+
+    <p>No, Value Iteration could not run on these domains. VI relies on existing knowledge of the environment - the model, 
+      which these domains don't provide. Transition probabilities and rewards aren't known. VI is model-based
+      and goes through each state to calculate its value. However, these problems often have a continuous or unenumerable state space,
+      where many states are irrelevant and don't need to be explored to find the optimal policy. It isn't feasible to traverse through
+      all of these states with VI.</p>
+      
+    <p>This is where Q-learning is more suitable. Q-learning is model-free: it has the agent explore some 
+      series of states and actions until a terminal state, and record the value (Q-value) of each state-action pair in that sequence in a Q-table. 
+      This information is updated with each step, taking into account an estimate of the next state's value. Over many episodes, 
+      the agent learns which policy is the best by picking the best actions from the Q-table. Depending on tuning, it may not 
+      even explore all the possible states. Additionally, to handle continuous states, the state space can be discretized, 
+      or the Q-table can be replaced by a function approximator such as a neural network.
+    </p>
+
+    <h3>(b) Comparing different Epsilon values</h3>
+
+    <p>Trying out different values of \(\epsilon \): \([0.01; 0.5; 0.99]\), keeping the other values as their defaults:</p>
+
+    <p>Cumulative reward for \(\epsilon = 0.01 \):</p>
+    <figure class="plot narrow">
+      <img src="res/epsilon_0_01.png" alt="Cumulative Reward for epsilon = 0.01">
+    </figure>
+
+    <p>Cumulative reward for \(\epsilon = 0.5 \):</p>
+    <figure class="plot narrow">
+      <img src="res/epsilon_0_5.png" alt="Cumulative Reward for epsilon = 0.5">
+    </figure>
+
+    <p>Cumulative reward for \(\epsilon = 0.99 \):</p>
+    <figure class="plot narrow">
+      <img src="res/epsilon_0_99.png" alt="Cumulative Reward for epsilon = 0.99">
+    </figure>
+
+    <p>The following table summarizes the results:</p>
+
+    <table class="data-table">
+      <thead>
+        <tr><th>Epsilon</th><th>Roll-off epsiode</th><th>Q-learning Cum. Rew.</th><th>Random Cum. Rew.</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>0.01</td><td>38</td><td>-495.36</td><td>-619.98</td></tr>
+        <tr><td>0.50</td><td> 8</td><td>-362.40</td><td>-613.10</td></tr>
+        <tr><td>0.99</td><td> -</td><td>-584.74</td><td>-561.38</td></tr>
+        <tr><td>1.00</td><td> -</td><td>-570.54</td><td>-564.04</td></tr>
+        <tr><td>0.00</td><td> -</td><td>-607.18</td><td>-579.56</td></tr>
+      </tbody>
+    </table>
+
+    <p>The cumulative reward graph shows the accumulation of reward over each episode of the agent traversing the environment.
+      The slope is an indication of learning. An overall slope of ~-1, as shown with the random agent, shows no learning. 
+      A less steep line indicates that the agent has learned the optimal path, so the overall cost of getting to the goal is less, 
+      and the accumulated reward grows at a smaller rate (negatively). How soon and how flat the Q-Learning graph rolls off indicates how fast it learned.
+    </p>
+
+    <p>\(\epsilon \) is the probability that the agent will take a random action (exploration). So if epsilon is low, the agent
+      will tend to take actions it already knows are good (exploitation). When \(\epsilon \) was 0.01, the agent learned fairly slowly,
+      but still outperformed the random agent. When it was 0.5, it performed the best. At \(\epsilon = 0.99\), it was rarely taking advantage
+      of the good actions it learned, so it performed as badly as the random agent.
+    </p>
+
+    <h3>(ii) \(\epsilon = 1\)</h3>
+    
+    <p>Cumulative reward for \(\epsilon = 1 \):</p>
+    <figure class="plot narrow">
+      <img src="res/epsilon_1.png" alt="Cumulative Reward for epsilon = 1">
+    </figure>
+
+    <p>The agent performs as badly as the random agent, because it never exploits the information it learned to use the optimal path.</p>
+    
+    <h3>(iii) \(\epsilon = 0\)</h3>
+    
+    <p>Cumulative reward for \(\epsilon = 0 \):</p>
+    <figure class="plot narrow">
+      <img src="res/epsilon_0.png" alt="Cumulative Reward for epsilon = 0">
+    </figure>
+
+    <p>The agent performs as badly as the random agent, because it never explores the map, so it can't find the optimal path.</p>
+
+
+    <h3>(c) Comparing different Alpha values</h3>
+    <p>Trying out different values for \(\alpha \): \([0.01; 0.5; 0.99]\), keeping the other values as their defaults:</p>
+
+    <p>Cumulative reward for \(\alpha = 0.01 \):</p>
+    <figure class="plot narrow">
+      <img src="res/alpha_0_01.png" alt="Cumulative Reward for alpha = 0.01">
+    </figure>
+
+    <p>Cumulative reward for \(\alpha = 0.5 \):</p>
+    <figure class="plot narrow">
+      <img src="res/alpha_0_5.png" alt="Cumulative Reward for alpha = 0.5">
+    </figure>
+
+    <p>Cumulative reward for \(\alpha = 0.99 \):</p>
+    <figure class="plot narrow">
+      <img src="res/alpha_0_99.png" alt="Cumulative Reward for alpha = 0.99">
+    </figure>
+
+    <p>The following table summarizes the results:</p>
+
+    <table class="data-table">
+      <thead>
+        <tr><th>Alpha</th><th>Roll-off epsiode</th><th>Q-learning Cum. Rew.</th><th>Random Cum. Rew.</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>0.01</td><td> -</td><td>-718.84</td><td>-594.14</td></tr>
+        <tr><td>0.50</td><td>18</td><td>-369.34</td><td>-556.56</td></tr>
+        <tr><td>0.99</td><td>20</td><td>-277.34</td><td>-578.42</td></tr>
+      </tbody>
+    </table>
+
+    <p>\(\alpha \) is a measure of how much new information overrides old information. So if alpha is low, the Q-Table's values will
+      only change slightly as the agent traverses the map each episode. The larger \(\alpha \), the greater the difference in cumulative reward
+      between the Q-learning and random agent, indicating better learning/performance. At \(\alpha = 0.01\), the Q-learning agent actually performed
+      noticably worse than the random agent, while at \(\alpha = 0.99\), it had roughly only half the cumulative reward as the random agent.
+    </p>
+
+    <h3>(d) Comparing different exploration schemes</h3>
+
+    <p>Uniform vs softmax exploration schemes at default values (\(\alpha = 0.2, \epsilon = 0.1 \), annealing off):</p>
+
+    <p>Cumulative reward for uniform exploration:</p>
+    <figure class="plot narrow">
+      <img src="res/uniform_default.png" alt="Cumulative Reward for uniform exploration with default values">
+    </figure>
+    
+    <p>Cumulative reward for softmax exploration:</p>
+    <figure class="plot narrow">
+      <img src="res/softmax_default.png" alt="Cumulative Reward for softmax exploration with default values">
+    </figure>
+
+    <p>Uniform vs softmax exploration schemes at previously determined optimal values (\(\alpha = 0.99, \epsilon = 0.5 \), annealing off):</p>
+
+    <p>Cumulative reward for uniform exploration:</p>
+    <figure class="plot narrow">
+      <img src="res/uniform_optimal.png" alt="Cumulative Reward for uniform exploration with optimal values">
+    </figure>
+    
+    <p>Cumulative reward for softmax exploration:</p>
+    <figure class="plot narrow">
+      <img src="res/softmax_optimal.png" alt="Cumulative Reward for softmax exploration with optimal values">
+    </figure>
+
+    <p>The following table summarizes the results:</p>
+    
+    <table class="data-table">
+      <thead>
+        <tr><th>Scheme</th><th>Alpha/Epsilon</th><th>Roll-off epsiode</th><th>Q-learning Cum. Rew.</th><th>Random Cum. Rew.</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Uniform</td><td>\(\alpha = 0.2,  \epsilon = 0.1 \)</td><td>28</td><td>-477.52</td><td>-591.72</td></tr>
+        <tr><td>Softmax</td><td>\(\alpha = 0.2,  \epsilon = 0.1 \)</td><td> -</td><td>-568.94</td><td>-585.08</td></tr>
+        <tr><td>Uniform</td><td>\(\alpha = 0.99, \epsilon = 0.5 \)</td><td> 6</td><td>-300.76</td><td>-576.92</td></tr>
+        <tr><td>Softmax</td><td>\(\alpha = 0.99, \epsilon = 0.5 \)</td><td>52</td><td>-541.88</td><td>-599.18</td></tr>
+      </tbody>
+    </table>
+
+    <p>Softmax exploration is probabilistic, and will tend to take better actions and avoid really bad ones, disregarding \(\epsilon \). Uniform exploration
+       has a consistent chance of exploring different actions, depending on what \(\epsilon \) is. In our gridworld, there're
+       only 5 really bad actions (going into lava), and one really good one (reaching the goal), so otherwise it more or less behaves
+       randomly. This explains the results: The softmax scheme barely performs better than the random agent, if at all, while the
+       uniform scheme does quite well, since it explores and exploits at appropriate amounts for the gridworld.
+    </p>
+
+    <h3>(e) Annealing vs no Annealing</h3>
+
+    <p>Annealing lowers \(\alpha \) and \(\epsilon \) over time. So the algorithm will tend to explore more in the beginning,
+      but then exploit its existing knowledge more near the end. This is how we, as humans, learn too, so in theory, 
+      this should lead to better performance.</p>
+
+    <p>However, when toggling it on in the visualizer, there's no noticable difference, whether \(\alpha \) and \(\epsilon \)
+      are initially high or low. This is because the annealing parameters in the simple_rl repo are tuned for longer runs.
+      By default, the simulation only runs for 60 episodes, with a maximum of 200 actions per episode, but it usually terminates much earlier.
+      So by the end of the simulation, the annealing has barely taken an effect.
+    </p>
+
+    <h3>(f) Blocking off the agent with walls (again)</h3>
+
+    <p>The agent's initial position was surrounded with walls, as in Part 1. The cumulative rewards for both the Q-learning and
+      Random agent were -1200. This makes sense because each episode has max 200 actions, and each action has the same reward
+      of -0.1, which always lands the agent back in the same spot, then each episode will go through all 200 actions for a total reward of -20.
+      Repeat this for 60 episodes, and the cumulative reward is -1200.
+    </p>
+
+    <p>The plot of the cumulative rewards shows it decreasing at a constant rate of -20 for each agent.</p>
+
+    <figure class="plot narrow">
+      <img src="res/walls2.png" alt="Cumulative Reward with initial state surrounded by walls.">
+    </figure>
+
   </body>
 </html>
